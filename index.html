@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Attendance System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+  :root {
+    --primary: #00e0d6;
+    --secondary: #ff2e9c;
+    --success: #16ff89;
+    --danger: #ff4b5c;
+    --bg: linear-gradient(135deg, #1a0b1d, #2a1038, #0d0d1f);
+    --glass: rgba(255,255,255,0.08);
+    --radius: 18px;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background: #0b0b0b;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* Common Styles */
+  .hidden { display: none; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  
+  /* Navigation Header */
+  .nav-header {
+    background: linear-gradient(135deg, #8e24aa, #e91e63, #ab47bc);
+    padding: 15px 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.5);
+  }
+  
+  .nav-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+  }
+  
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+  }
+  
+  .nav-logo-icon {
+    width: 35px;
+    height: 35px;
+    background: #ff4cd9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 0 15px #ff4cd9;
+  }
+  
+  .nav-links {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .nav-link {
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: 0.3s;
+    font-weight: 500;
+  }
+  
+  .nav-link:hover, .nav-link.active {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+  }
+
+  /* Page wrapper */
+  .page-wrapper {
+    margin-top: 70px;
+    min-height: calc(100vh - 70px);
+  }
+
+  /* LOGIN PAGE STYLES */
+  .login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 70px);
+    overflow: hidden;
+  }
+
+  .ai-bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background: radial-gradient(circle, #1a1a1a, #0b0b0b);
+    z-index: 0;
+  }
+  
+  .ai-line {
+    position: absolute;
+    width: 3px;
+    height: 200%;
+    background: linear-gradient(0deg, transparent, #ff4cd9, transparent);
+    animation: slide 4s linear infinite;
+    opacity: 0.7;
+  }
+  
+  @keyframes slide { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+
+  .bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.7;
+    animation: float 14s infinite ease-in-out;
+    z-index: 1;
+  }
+  
+  .circle1 { width: 450px; height: 450px; top: -120px; left: -120px; background: #ff4cd9; }
+  .circle2 { width: 350px; height: 350px; bottom: -100px; right: -120px; background: #9b4cff; }
+  .circle3 { width: 250px; height: 250px; top: 30%; left: 70%; background: #d94cff; }
+
+  @keyframes float { 0%,100%{transform: translateY(0px);} 50%{transform: translateY(-35px);} }
+
+  .login-card {
+    position: relative;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 35px;
+    width: 420px;
+    text-align: center;
+    color: #fff;
+    z-index: 10;
+    animation: fadeIn 1s ease;
+    box-shadow: 0 12px 50px rgba(0,0,0,0.35);
+  }
+  
+  @keyframes fadeIn { from {opacity:0; transform: translateY(25px);} to {opacity:1; transform: translateY(0);} }
+
+  .home-btn {
+    width: 100%;
+    padding: 20px;
+    margin: 15px 0;
+    border: none;
+    border-radius: 15px;
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #9b4cff, #ff4cd9);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 6px 30px rgba(255,76,217,0.7);
+  }
+  
+  .home-btn:hover { 
+    transform: scale(1.08); 
+    box-shadow: 0 8px 35px rgba(255,76,217,0.8); 
+  }
+
+  .btn {
+    width: 100%;
+    padding: 16px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #9b4cff, #ff4cd9);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  }
+  
+  .btn:hover { 
+    transform: scale(1.06); 
+    box-shadow: 0 6px 30px rgba(255,76,217,0.7); 
+  }
+
+  input, select {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    box-sizing: border-box;
+  }
+  
+  select { background-color: #000; }
+  select option { background-color: #000; color: #fff; }
+  input::placeholder { color: #eee; }
+
+  label { 
+    display: block; 
+    text-align: left; 
+    margin-bottom: 6px; 
+    font-size: 14px; 
+    font-weight: 500; 
+  }
+
+  .message { text-align: center; font-size: 14px; margin-top: 10px; }
+  .success { color: #9dff9d; }
+  .error { color: #ff9d9d; }
+  .back { 
+    display: block; 
+    text-align: center; 
+    margin-top: 15px; 
+    color: #ff4cd9; 
+    text-decoration: none; 
+    cursor: pointer; 
+  }
+
+  /* STUDENT PAGE STYLES */
+  .student-container {
+    max-width: 650px;
+    width: 100%;
+    margin: 0 auto;
+    background: var(--glass);
+    border-radius: var(--radius);
+    padding: 25px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .student-title {
+    text-align: center;
+    font-size: 26px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 25px;
+  }
+
+  .student-panel {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+  
+  .student-panel img {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 3px solid var(--primary);
+    box-shadow: 0 0 12px var(--primary);
+  }
+  
+  .student-info h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #fff;
+  }
+  
+  .student-status {
+    font-size: 14px;
+    color: #aaa;
+  }
+
+  .status {
+    text-align: center;
+    font-weight: bold;
+    margin: 15px 0;
+    font-size: 15px;
+  }
+  .status.success { color: var(--success); }
+  .status.error { color: var(--danger); }
+  .status.pending { color: #ffb347; }
+
+  .gamification-panel {
+    background: rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-top: 20px;
+  }
+  .gamification-panel h3 {
+    margin-top: 0;
+    font-size: 18px;
+    color: var(--primary);
+  }
+  .rewards {
+    font-size: 24px;
+    margin-top: 10px;
+  }
+
+  .blink {
+    animation: blink 1s infinite alternate;
+  }
+  @keyframes blink {
+    from { opacity: 1; text-shadow: 0 0 12px var(--secondary); }
+    to { opacity: 0.4; text-shadow: 0 0 20px var(--primary); }
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  }
+  .modal-content {
+    background: rgba(20,20,35,0.95);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 20px;
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 400px;
+    color: #fff;
+  }
+  .modal-content textarea {
+    width: 100%;
+    height: 80px;
+    border-radius: var(--radius);
+    border: none;
+    padding: 10px;
+    margin-top: 10px;
+    font-family: inherit;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    box-sizing: border-box;
+  }
+  .modal-content button {
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .submit-btn { background: var(--primary); color: #fff; }
+  .cancel-btn { background: var(--danger); color: #fff; margin-left: 8px; }
+
+  /* TEACHER PAGE STYLES */
+  .teacher-page {
+    background: linear-gradient(145deg, #2a003e, #000000);
+    min-height: calc(100vh - 70px);
+    padding: 20px 0;
+  }
+
+  .teacher-header {
+    background: linear-gradient(90deg, #7209b7, #ff2d95);
+    text-align: center;
+    padding: 25px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 0 0 10px #ff6ff7;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    margin: -20px -20px 30px -20px;
+  }
+
+  .teacher-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    backdrop-filter: blur(15px);
+  }
+
+  .teacher-info {
+    display: flex;
+    gap: 50px;
+    align-items: center;
+    padding: 15px 20px;
+    margin-bottom: 30px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #7209b7, #ff2d95);
+    box-shadow: 0 0 20px rgba(255,0,150,0.5);
+    flex-wrap: wrap;
+  }
+
+  .teacher-info label {
+    font-weight: 700;
+    margin-right: 8px;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .teacher-info input {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    width: 180px;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .teacher-info input::placeholder {
+    color: #ffe0f0;
+  }
+
+  .teacher-info input:focus {
+    background: rgba(255,255,255,0.3);
+    box-shadow: 0 0 12px #ff6ff7;
+  }
+
+  .search-box {
+    margin-bottom: 25px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 15px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    transition: background 0.3s, box-shadow 0.3s;
+    font-weight: 500;
+    box-sizing: border-box;
+  }
+
+  .search-box input::placeholder {
+    color: #e0e0e0;
+  }
+
+  .search-box input:focus {
+    background: rgba(255,255,255,0.3);
+    box-shadow: 0 0 15px #ff6ff7;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 15px;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(255,0,150,0.4);
+  }
+
+  th, td {
+    padding: 14px;
+    text-align: center;
+    color: #fff;
+  }
+
+  th {
+    background: rgba(255,255,255,0.1);
+    font-weight: 600;
+    text-shadow: 0 0 5px #ff6ff7;
+  }
+
+  tr:nth-child(even) {
+    background: rgba(255,255,255,0.05);
+  }
+
+  tr:hover {
+    background: rgba(255,255,255,0.15);
+    transform: scale(1.02);
+    transition: 0.2s;
+  }
+
+  .status-select, .reason-input {
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-weight: 500;
+  }
+
+  .status-select {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  .reason-input {
+    width: 95%;
+    display: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  .percentage-box {
+    display: inline-block;
+    min-width: 55px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 5px #000;
+    transition: 0.3s;
+  }
+
+  .btn-save, .btn-report {
+    margin-top: 25px;
+    padding: 14px 28px;
+    background: #7209b7;
+    color: #fff;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-right: 15px;
+    box-shadow: 0 4px 20px rgba(114,9,183,0.6);
+  }
+
+  .btn-save:hover, .btn-report:hover {
+    background: #ff2d95;
+    transform: scale(1.07);
+    box-shadow: 0 0 25px #ff6ff7;
+  }
+
+  .summary {
+    margin-top: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    text-shadow: 0 0 5px #000;
+  }
+
+  .summary span {
+    margin-right: 25px;
+  }
+
+  /* ADMIN PAGE STYLES */
+  .admin-page {
+    background: #0b0b0f;
+    min-height: calc(100vh - 70px);
+    padding: 20px 0;
+  }
+
+  .admin-title {
+    text-align: center;
+    margin: 30px 0 15px;
+    font-size: 26px;
+    color: #e91e63;
+    text-shadow: 1px 1px 4px #ab47bc;
+  }
+
+  .form-container {
+    text-align: center;
+    margin: 20px auto 40px;
+  }
+
+  .form-container input {
+    margin: 6px;
+    padding: 10px;
+    width: 180px;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+  }
+
+  .form-container button {
+    background: linear-gradient(90deg, #8e24aa, #e91e63);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+    box-shadow: 0 0 10px rgba(233,30,99,0.6), 0 0 20px rgba(142,36,170,0.5);
+  }
+
+  .form-container button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(233,30,99,0.8), 0 0 30px rgba(142,36,170,0.7);
+  }
+
+  .dashboard {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #1c1c2b, #2c1b36);
+    width: 260px;
+    margin: 15px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.7);
+    text-align: center;
+    transition: 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(233,30,99,0.6), 0 10px 25px rgba(142,36,170,0.6);
+  }
+
+  .card h3 {
+    margin-bottom: 15px;
+    color: #e91e63;
+    text-shadow: 1px 1px 5px #ab47bc;
+  }
+
+  .card p {
+    margin: 5px 0;
+    font-size: 15px;
+  }
+
+  .green { color: #00e676; font-weight: 700; }
+  .orange { color: #ff9800; font-weight: 700; }
+  .red { color: #f44336; font-weight: 700; }
+
+  .calendar-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 50px;
+  }
+
+  table.calendar {
+    width: 350px;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  }
+
+  table.calendar th {
+    background: linear-gradient(90deg, #8e24aa, #e91e63);
+    color: #fff;
+    padding: 10px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  table.calendar td {
+    width: 14.28%;
+    height: 60px;
+    text-align: right;
+    vertical-align: top;
+    border: 1px solid #333;
+    padding: 6px;
+    font-size: 13px;
+    transition: 0.2s;
+  }
+
+  table.calendar td.today {
+    background: #ff4081;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  table.calendar td.working-day {
+    background: #9c27b0;
+    color: #fff;
+  }
+
+  table.calendar td:hover {
+    background: #e91e63;
+    cursor: pointer;
+    transform: scale(1.05);
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .nav-content {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .nav-links {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .teacher-info {
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .teacher-info input {
+      width: 100%;
+    }
+    
+    .dashboard {
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    table.calendar {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation Header -->
+<div class="nav-header hidden" id="navHeader">
+  <div class="nav-content">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">A</div>
+      <span>Smart Attendance</span>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-link" onclick="showPage('student')">Student</a>
+      <a href="#" class="nav-link" onclick="showPage('teacher')">Teacher</a>
+      <a href="#" class="nav-link" onclick="showPage('admin')">Admin</a>
+      <a href="#" class="nav-link" onclick="logout()">Logout</a>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-page">
+  <!-- Neon Lines -->
+  <div class="ai-bg">
+    <div class="ai-line" style="left: 10%; animation-delay: 0s;"></div>
+    <div class="ai-line" style="left: 30%; animation-delay: 1s;"></div>
+    <div class="ai-line" style="left: 50%; animation-delay: 2s;"></div>
+    <div class="ai-line" style="left: 70%; animation-delay: 3s;"></div>
+    <div class="ai-line" style="left: 90%; animation-delay: 1.5s;"></div>
+  </div>
+
+  <!-- Floating circles -->
+  <div class="bg-circle circle1"></div>
+  <div class="bg-circle circle2"></div>
+  <div class="bg-circle circle3"></div>
+
+  <!-- Login Card -->
+  <div class="login-card">
+    <div class="logo">
+      <div class="logo-icon">A</div>
+      <div class="logo-text">Smart Attendance</div>
+    </div>
+
+    <!-- Home -->
+    <div id="home">
+      <button class="home-btn" onclick="showForm('signin')">Sign In (New User)</button>
+      <button class="home-btn" onclick="showForm('login')">Login (Existing User)</button>
+    </div>
+
+    <!-- Sign In Form -->
+    <div id="signinForm" class="hidden">
+      <h2>Sign In</h2>
+      <form onsubmit="return false;">
+        <label>Role</label>
+        <select id="role">
+          <option value="">--Select Role--</option>
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <!-- Student Fields -->
+        <div id="studentFields" class="hidden">
+          <label>Student ID</label>
+          <input type="text" placeholder="Enter Student ID">
+          <label>Department</label>
+          <input type="text" placeholder="Enter Department">
+          <label>Year</label>
+          <input type="text" placeholder="Enter Year">
+          <label>Section</label>
+          <input type="text" placeholder="Enter Section">
+          <label>Email or Mobile</label>
+          <input type="text" placeholder="Enter Email or Mobile">
+          <button type="button" class="btn" onclick="generateOTP()">Generate OTP</button>
+          <input type="text" id="otpInput" placeholder="Enter OTP">
+          <label>Password</label>
+          <input type="password" placeholder="Create Password">
+        </div>
+
+        <!-- Teacher Fields -->
+        <div id="teacherFields" class="hidden">
+          <label>Teacher ID</label>
+          <input type="text" placeholder="Enter Teacher ID">
+          <label>Branch</label>
+          <input type="text" placeholder="Enter Branch">
+          <label>Adviser?</label>
+          <select id="adviserSelect" onchange="toggleAdviserFields()">
+            <option value="">--Select--</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <div id="adviserFields" class="hidden">
+            <label>Section</label>
+            <input type="text" placeholder="Enter Section">
+            <label>Year</label>
+            <input type="text" placeholder="Enter Year">
+          </div>
+          <div id="nonAdviserFields" class="hidden">
+            <label>Email or Mobile</label>
+            <input type="text" placeholder="Enter Email or Mobile">
+            <button type="button" class="btn" onclick="generateOTP()">Generate OTP</button>
+            <input type="text" id="otpInputTeacher" placeholder="Enter OTP">
+            <label>Password</label>
+            <input type="password" placeholder="Create Password">
+          </div>
+        </div>
+
+        <!-- Admin Fields -->
+        <div id="adminFields" class="hidden">
+          <label>Department</label>
+          <input type="text" placeholder="Enter Department">
+          <label>Admin ID</label>
+          <input type="text" placeholder="Enter Admin ID">
+          <label>Email or Mobile</label>
+          <input type="text" placeholder="Enter Email or Mobile">
+          <button type="button" class="btn" onclick="generateOTP()">Generate OTP</button>
+          <input type="text" id="otpInputAdmin" placeholder="Enter OTP">
+          <label>Password</label>
+          <input type="password" placeholder="Create Password">
+        </div>
+
+        <button type="button" class="btn" onclick="handleSignIn()">Complete Sign In</button>
+      </form>
+      <a class="back" onclick="showForm('home')">← Back</a>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="hidden">
+      <h2>Login</h2>
+      <form onsubmit="return false;">
+        <label>User ID</label>
+        <input type="text" id="loginUserId" placeholder="Enter your User ID" required>
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        <button type="button" class="btn" onclick="handleLogin()">Login</button>
+        <div id="loginMessage" class="message"></div>
+      </form>
+      <a class="back" onclick="showForm('home')">← Back</a>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT PAGE -->
+<div id="studentPage" class="hidden">
+  <div class="container">
+    <div class="student-container">
+      <h1 class="student-title">Smart Attendance Gamification</h1>
+
+      <!-- Student Info -->
+      <div class="student-panel">
+        <img src="https://via.placeholder.com/65" alt="Student Photo"/>
+        <div class="student-info">
+          <h2 id="studentName">John Doe</h2>
+          <div class="student-status" id="studentStatus">Not Checked In</div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="status" id="statusMsg">Press Check-In to mark attendance</div>
+
+      <!-- Buttons -->
+      <button class="btn" id="checkInBtn">✅ Check-In</button>
+      <button class="btn" id="checkOutBtn">🚪 Check-Out</button>
+      <button class="btn" style="background: linear-gradient(90deg, #ff2e9c, #ff7ac0); box-shadow:0 0 15px #ff2e9c;" id="overrideBtn">⚡ Manual Override (Off-Site)</button>
+
+      <!-- Gamification -->
+      <div class="gamification-panel">
+        <h3>🎮 Rewards</h3>
+        <div>Total Days Present: <span id="daysPresent">0</span></div>
+        <div class="rewards" id="rewards"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER PAGE -->
+<div id="teacherPage" class="teacher-page hidden">
+  <div class="teacher-header">Teachers Dashboard</div>
+  
+  <div class="container">
+    <div class="teacher-container">
+      <!-- Teacher Info -->
+      <div class="teacher-info">
+        <label>Name:</label><input type="text" placeholder="Enter teacher name">
+        <label>ID:</label><input type="text" placeholder="Enter teacher ID">
+        <label>Class:</label><input type="text" placeholder="Enter class">
+      </div>
+
+      <!-- Search -->
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search student by Roll No or Name...">
+      </div>
+
+      <!-- Attendance Table -->
+      <table id="studentTable">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Reason (OD/Leave)</th>
+            <th>Attendance %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-present="0" data-total="0">
+            <td contenteditable="true">001</td>
+            <td contenteditable="true">Sample Student</td>
+            <td>
+              <select class="status-select">
+                <option value="Present">Present</option>
+                <option value="Absent">Leave</option>
+                <option value="OD">OD</option>
+              </select>
+            </td>
+            <td><input type="text" class="reason-input" placeholder="Enter reason..."></td>
+            <td><span class="percentage-box">0%</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Buttons -->
+      <button class="btn-save" onclick="saveAttendance()">Save Attendance</button>
+      <button class="btn-report" onclick="generateWeeklyReport()">Weekly Report</button>
+
+      <!-- Summary -->
+      <div class="summary">
+        <span id="presentCount">Present: 0</span>
+        <span id="absentCount">Leave: 0</span>
+        <span id="odCount">OD: 0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="adminPage" class="admin-page hidden">
+  <div class="container">
+    <h2 class="admin-title">Admin Dashboard</h2>
+
+    <div class="form-container">
+      <h3>Enter Attendance & Login Data</h3>
+      <input type="number" id="totalTeachers" placeholder="Total Teachers" min="0" />
+      <input type="number" id="teachersLoggedIn" placeholder="Teachers Logged In" min="0" /><br/>
+      <input type="number" id="totalStudents" placeholder="Total Students" min="0" />
+      <input type="number" id="studentsLoggedIn" placeholder="Students Logged In" min="0" /><br/>
+      <button id="updateBtn" type="button">Update Dashboard</button>
+    </div>
+
+    <div class="dashboard">
+      <div class="card">
+        <h3>Teachers</h3>
+        <p id="teacherTotal">Total: -</p>
+        <p id="teacherPresent">Present: -</p>
+        <p id="teacherAbsent">Absent: -</p>
+        <p id="teacherPercentCard">Percentage: -</p>
+        <p id="teacherLogin">Logged In: -</p>
+      </div>
+
+      <div class="card">
+        <h3>Students</h3>
+        <p id="studentTotal">Total: -</p>
+        <p id="studentPresent">Present: -</p>
+        <p id="studentAbsent">Absent: -</p>
+        <p id="studentPercentCard">Percentage: -</p>
+        <p id="studentLogin">Logged In: -</p>
+      </div>
+
+      <div class="card" id="attendanceOverview">
+        <h3>Attendance Overview</h3>
+        <p id="teacherPercentage">Teachers Attendance: -</p>
+        <p id="studentPercentage">Students Attendance: -</p>
+        <p id="teacherLoginOverview">Teachers Logged In: -</p>
+        <p id="studentLoginOverview">Students Logged In: -</p>
+      </div>
+    </div>
+
+    <h2>Working Days Calendar</h2>
+    <div class="calendar-container">
+      <table class="calendar" id="calendar">
+        <thead>
+          <tr>
+            <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+          </tr>
+        </thead>
+        <tbody id="calendar-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- Modal for Student Override -->
+<div class="modal" id="reasonModal">
+  <div class="modal-content">
+    <h3>Manual Override Reason</h3>
+    <textarea id="reasonInput" placeholder="Enter your reason..."></textarea>
+    <div>
+      <button class="submit-btn" id="submitReason">Submit</button>
+      <button class="cancel-btn" id="cancelReason">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Global variables
+  let currentPage = 'login';
+  let currentUser = null;
+
+  // Page Management
+  function showPage(page) {
+    // Hide all pages
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('studentPage').classList.add('hidden');
+    document.getElementById('teacherPage').classList.add('hidden');
+    document.getElementById('adminPage').classList.add('hidden');
+    
+    // Show selected page
+    document.getElementById(page + 'Page').classList.remove('hidden');
+    
+    // Update navigation
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => link.classList.remove('active'));
+    event?.target?.classList.add('active');
+    
+    currentPage = page;
+    
+    // Initialize page-specific functionality
+    if (page === 'admin') {
+      generateCalendar();
+    } else if (page === 'teacher') {
+      initializeTeacherPage();
+    } else if (page === 'student') {
+      initializeStudentPage();
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    currentPage = 'login';
+    document.getElementById('navHeader').classList.add('hidden');
+    showPage('login');
+    showForm('home');
+  }
+
+  // Login Page Functions
+  function showForm(form) {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("signinForm").classList.add("hidden");
+    document.getElementById("loginForm").classList.add("hidden");
+    if(form==="signin") document.getElementById("signinForm").classList.remove("hidden");
+    else if(form==="login") document.getElementById("loginForm").classList.remove("hidden");
+    else document.getElementById("home").classList.remove("hidden");
+  }
+
+  document.getElementById("role")?.addEventListener("change", function(){
+    document.getElementById("studentFields").classList.add("hidden");
+    document.getElementById("teacherFields").classList.add("hidden");
+    document.getElementById("adminFields").classList.add("hidden");
+    if(this.value==="student") document.getElementById("studentFields").classList.remove("hidden");
+    else if(this.value==="teacher") document.getElementById("teacherFields").classList.remove("hidden");
+    else if(this.value==="admin") document.getElementById("adminFields").classList.remove("hidden");
+  });
+
+  function toggleAdviserFields(){
+    let choice = document.getElementById("adviserSelect").value;
+    document.getElementById("adviserFields").classList.add("hidden");
+    document.getElementById("nonAdviserFields").classList.add("hidden");
+    if(choice==="yes") document.getElementById("adviserFields").classList.remove("hidden");
+    if(choice==="no") document.getElementById("nonAdviserFields").classList.remove("hidden");
+  }
+
+  function generateOTP(){ 
+    alert("📩 OTP generated! (Simulation)"); 
+  }
+
+  function handleSignIn(){
+    const role = document.getElementById("role").value;
+    if(!role) {
+      alert("Please select a role");
+      return;
+    }
+    
+    currentUser = { role: role };
+    document.getElementById('navHeader').classList.remove('hidden');
+    
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(
+        pos => { 
+          alert("✅ Sign In completed!\nLocation: "+pos.coords.latitude+", "+pos.coords.longitude); 
+          showPage(role);
+        },
+        () => { 
+          alert("✅ Sign In completed without location."); 
+          showPage(role);
+        }
+      );
+    } else { 
+      alert("✅ Sign In completed (location not supported)."); 
+      showPage(role);
+    }
+  }
+
+  function handleLogin(){
+    const id=document.getElementById("loginUserId").value.trim();
+    const pass=document.getElementById("loginPassword").value.trim();
+    const msg=document.getElementById("loginMessage");
+    
+    if(id && pass){
+      // Simple role detection based on ID prefix
+      let role = 'student';
+      if(id.toLowerCase().startsWith('t') || id.toLowerCase().includes('teacher')) {
+        role = 'teacher';
+      } else if(id.toLowerCase().startsWith('a') || id.toLowerCase().includes('admin')) {
+        role = 'admin';
+      }
+      
+      currentUser = { role: role, id: id };
+      document.getElementById('navHeader').classList.remove('hidden');
+      
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(
+          pos => { 
+            msg.textContent="✅ Login successful with location!"; 
+            msg.className="message success";
+            setTimeout(() => showPage(role), 1000);
+          },
+          () => { 
+            msg.textContent="✅ Login successful (location not available)."; 
+            msg.className="message success"; 
+            setTimeout(() => showPage(role), 1000);
+          }
+        );
+      } else { 
+        msg.textContent="✅ Login successful (location not supported)."; 
+        msg.className="message success"; 
+        setTimeout(() => showPage(role), 1000);
+      }
+    } else { 
+      msg.textContent="⚠️ Enter User ID and Password"; 
+      msg.className="message error"; 
+    }
+  }
+
+  // Student Page Functions
+  function initializeStudentPage() {
+    const checkInBtn = document.getElementById("checkInBtn");
+    const checkOutBtn = document.getElementById("checkOutBtn");
+    const overrideBtn = document.getElementById("overrideBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const studentStatus = document.getElementById("studentStatus");
+    const daysPresentEl = document.getElementById("daysPresent");
+    const rewardsEl = document.getElementById("rewards");
+    const reasonModal = document.getElementById("reasonModal");
+    const reasonInput = document.getElementById("reasonInput");
+    const submitReason = document.getElementById("submitReason");
+    const cancelReason = document.getElementById("cancelReason");
+
+    let daysPresent = 0;
+    let checkedInToday = false;
+    let checkedOutToday = false;
+
+    function updateRewards() {
+      rewardsEl.innerHTML = "";
+
+      for (let i = 0; i < daysPresent; i++) {
+        rewardsEl.innerHTML += `<span class="blink">⭐</span>`;
+      }
+
+      if (daysPresent >= 7) {
+        const badges = Math.floor(daysPresent / 7);
+        for (let i = 0; i < badges; i++) {
+          rewardsEl.innerHTML += `<span class="blink">🎖️</span>`;
+        }
+      }
+
+      if (daysPresent >= 30) {
+        const medals = Math.floor(daysPresent / 30);
+        for (let i = 0; i < medals; i++) {
+          rewardsEl.innerHTML += `<span class="blink">🏅</span>`;
+        }
+      }
+
+      if (daysPresent >= 90) {
+        const trophies = Math.floor(daysPresent / 90);
+        for (let i = 0; i < trophies; i++) {
+          rewardsEl.innerHTML += `<span class="blink">🏆</span>`;
+        }
+      }
+    }
+
+    checkInBtn.addEventListener("click", () => {
+      if (checkedInToday) {
+        statusMsg.textContent = "⚠️ Already Checked In Today!";
+        statusMsg.className = "status error";
+        return;
+      }
+      checkedInToday = true;
+      daysPresent++;
+      studentStatus.textContent = "Present ✅";
+      statusMsg.textContent = `Attendance Marked! Total Days: ${daysPresent}`;
+      statusMsg.className = "status success";
+      daysPresentEl.textContent = daysPresent;
+      updateRewards();
+    });
+
+    checkOutBtn.addEventListener("click", () => {
+      if (!checkedInToday) {
+        statusMsg.textContent = "⚠️ You must Check-In first!";
+        statusMsg.className = "status error";
+        return;
+      }
+      if (checkedOutToday) {
+        statusMsg.textContent = "⚠️ Already Checked Out Today!";
+        statusMsg.className = "status error";
+        return;
+      }
+      checkedOutToday = true;
+      studentStatus.textContent = "Checked Out 🚪";
+      statusMsg.textContent = "Checked Out Successfully!";
+      statusMsg.className = "status success";
+    });
+
+    overrideBtn.addEventListener("click", () => {
+      reasonModal.style.display = "flex";
+    });
+
+    cancelReason.addEventListener("click", () => {
+      reasonModal.style.display = "none";
+      reasonInput.value = "";
+    });
+
+    submitReason.addEventListener("click", () => {
+      const reason = reasonInput.value.trim();
+      if (!reason) {
+        alert("⚠️ Please enter a reason!");
+        return;
+      }
+      checkedInToday = true;
+      daysPresent++;
+      studentStatus.textContent = "Manual Override — Pending ⏳";
+      statusMsg.textContent = `Override Submitted. Reason: ${reason}`;
+      statusMsg.className = "status pending";
+      daysPresentEl.textContent = daysPresent;
+      updateRewards();
+      reasonModal.style.display = "none";
+      reasonInput.value = "";
+    });
+
+    updateRewards();
+  }
+
+  // Teacher Page Functions
+  function initializeTeacherPage() {
+    const searchInput = document.getElementById("searchInput");
+    const studentTable = document.getElementById("studentTable").getElementsByTagName('tbody')[0];
+
+    searchInput.addEventListener("keyup", function() {
+      const filter = this.value.toLowerCase();
+      const rows = studentTable.getElementsByTagName("tr");
+      for (let row of rows) {
+        const roll = row.cells[0].textContent.toLowerCase();
+        const name = row.cells[1].textContent.toLowerCase();
+        row.style.display = (roll.includes(filter) || name.includes(filter)) ? "" : "none";
+      }
+    });
+
+    document.querySelectorAll(".status-select").forEach(select => {
+      select.addEventListener("change", function () {
+        const reasonInput = this.closest("tr").querySelector(".reason-input");
+        if(this.value === "OD" || this.value === "Absent") reasonInput.style.display = "block";
+        else { reasonInput.style.display = "none"; reasonInput.value = ""; }
+      });
+    });
+  }
+
+  function saveAttendance() {
+    const studentTable = document.getElementById("studentTable").getElementsByTagName('tbody')[0];
+    const rows = studentTable.getElementsByTagName("tr");
+    let present = 0, absent = 0, od = 0;
+    let errors = [];
+
+    for (let row of rows) {
+      const status = row.querySelector(".status-select").value;
+      const reasonInput = row.querySelector(".reason-input");
+      const reason = reasonInput.value.trim();
+
+      if((status === "OD" || status === "Absent") && reason === "") {
+        errors.push(row.cells[1].textContent || "Unnamed Student");
+        reasonInput.style.border = "2px solid #ff4d6d";
+      } else reasonInput.style.border = "none";
+
+      if(status === "Present") present++;
+      else if(status === "Absent") absent++;
+      else if(status === "OD") od++;
+
+      let total = parseInt(row.dataset.total)+1;
+      let pres = parseInt(row.dataset.present);
+      if(status === "Present") pres++;
+      row.dataset.total = total;
+      row.dataset.present = pres;
+
+      let percent = Math.round((pres/total)*100);
+      const pctBox = row.querySelector(".percentage-box");
+      pctBox.textContent = percent + "%";
+      pctBox.style.backgroundColor = percent < 75 ? "#ff4d6d" : percent <= 90 ? "#ff914d" : "#4df05d";
+    }
+
+    if(errors.length > 0) {
+      alert("Please enter reasons for OD/Leave students:\n" + errors.join("\n"));
+      return;
+    }
+
+    document.getElementById("presentCount").textContent = `Present: ${present}`;
+    document.getElementById("absentCount").textContent = `Leave: ${absent}`;
+    document.getElementById("odCount").textContent = `OD: ${od}`;
+    alert("Attendance saved successfully!");
+  }
+
+  function generateWeeklyReport() {
+    const studentTable = document.getElementById("studentTable").getElementsByTagName('tbody')[0];
+    const rows = studentTable.getElementsByTagName("tr");
+    let report = "Weekly Attendance Report:\n\n";
+    for(let row of rows){
+      const name = row.cells[1].textContent || "Unnamed Student";
+      const roll = row.cells[0].textContent || "N/A";
+      const percent = row.querySelector(".percentage-box").textContent;
+      let status = parseInt(percent) < 75 ? "Needs Improvement" : parseInt(percent) <= 90 ? "Average" : "Excellent";
+      report += `${roll} - ${name}: ${percent} (${status})\n`;
+    }
+    alert(report);
+    console.log(report);
+  }
+
+  // Admin Page Functions
+  function updateDashboard(){
+    function safeNumber(val){ return isNaN(Number(val)) ? null : Number(val); }
+    function getColorClass(percent){ if(percent>=90) return 'green'; if(percent>=70) return 'orange'; return 'red'; }
+
+    const totalTeachers = safeNumber(document.getElementById('totalTeachers').value);
+    const teachersLoggedIn = safeNumber(document.getElementById('teachersLoggedIn').value);
+    const totalStudents = safeNumber(document.getElementById('totalStudents').value);
+    const studentsLoggedIn = safeNumber(document.getElementById('studentsLoggedIn').value);
+
+    const presentTeachers = teachersLoggedIn;
+    const absentTeachers = (totalTeachers!==null && presentTeachers!==null) ? (totalTeachers - presentTeachers) : null;
+    const presentStudents = studentsLoggedIn;
+    const absentStudents = (totalStudents!==null && presentStudents!==null) ? (totalStudents - presentStudents) : null;
+
+    document.getElementById('teacherTotal').textContent = `Total: ${totalTeachers!==null?totalTeachers:'-'}`;
+    document.getElementById('teacherPresent').textContent = `Present: ${presentTeachers!==null?presentTeachers:'-'}`;
+    document.getElementById('teacherAbsent').textContent = `Absent: ${absentTeachers!==null?absentTeachers:'-'}`;
+    document.getElementById('teacherLogin').textContent = `Logged In: ${teachersLoggedIn!==null?teachersLoggedIn:'-'}`;
+
+    document.getElementById('studentTotal').textContent = `Total: ${totalStudents!==null?totalStudents:'-'}`;
+    document.getElementById('studentPresent').textContent = `Present: ${presentStudents!==null?presentStudents:'-'}`;
+    document.getElementById('studentAbsent').textContent = `Absent: ${absentStudents!==null?absentStudents:'-'}`;
+    document.getElementById('studentLogin').textContent = `Logged In: ${studentsLoggedIn!==null?studentsLoggedIn:'-'}`;
+
+    const tPercent = (totalTeachers && presentTeachers!==null) ? (presentTeachers/totalTeachers*100) : null;
+    const sPercent = (totalStudents && presentStudents!==null) ? (presentStudents/totalStudents*100) : null;
+
+    if(tPercent!==null){
+      const cls=getColorClass(tPercent),txt=`${tPercent.toFixed(2)}%`;
+      document.getElementById('teacherPercentCard').innerHTML = `Percentage: <span class="${cls}">${txt}</span>`;
+      document.getElementById('teacherPercentage').innerHTML = `Teachers Attendance: <span class="${cls}">${txt}</span>`;
+    }
+    if(sPercent!==null){
+      const cls=getColorClass(sPercent),txt=`${sPercent.toFixed(2)}%`;
+      document.getElementById('studentPercentCard').innerHTML = `Percentage: <span class="${cls}">${txt}</span>`;
+      document.getElementById('studentPercentage').innerHTML = `Students Attendance: <span class="${cls}">${txt}</span>`;
+    }
+
+    document.getElementById('teacherLoginOverview').textContent = `Teachers Logged In: ${teachersLoggedIn!==null?teachersLoggedIn:'-'}`;
+    document.getElementById('studentLoginOverview').textContent = `Students Logged In: ${studentsLoggedIn!==null?studentsLoggedIn:'-'}`;
+  }
+
+  function generateCalendar(){
+    const today=new Date();
+    const year=today.getFullYear(), month=today.getMonth();
+    const firstDay=new Date(year,month,1).getDay();
+    const lastDate=new Date(year,month+1,0).getDate();
+    const calendarBody=document.getElementById('calendar-body');
+    if(!calendarBody) return;
+    
+    calendarBody.innerHTML=''; 
+    let day=1;
+
+    for(let week=0; week<6; week++){
+      const tr=document.createElement('tr');
+      for(let dow=0; dow<7; dow++){
+        const td=document.createElement('td');
+        if(week===0 && dow<firstDay){ 
+          td.textContent=''; 
+        } else if(day<=lastDate){
+          td.textContent=day;
+          if(day===today.getDate()) td.classList.add('today');
+          td.classList.add('working-day');
+          day++;
+        }
+        tr.appendChild(td);
+      }
+      calendarBody.appendChild(tr);
+    }
+  }
+
+  // Event Listeners
+  document.getElementById('updateBtn')?.addEventListener('click', updateDashboard);
+
+  // Initialize
+  lucide.createIcons();
+</script>
+
+</body>
+</html>
